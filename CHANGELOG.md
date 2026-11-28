@@ -5,6 +5,37 @@ All notable changes to okiro are documented here. The format follows
 to [Semantic Versioning](https://semver.org/) — pre-1.0 versions may
 break compatibility freely.
 
+## [1.0.0] - 2026-11-28
+
+First stable release. Every command is implemented.
+
+### Added
+
+- `okiro ping <name>` (with `--timeout`), using the system `ping`; exits 1 if the host is down.
+- `okiro status`: pings every host in parallel and prints a table.
+- `okiro ssh <name> [-- command...]`, using the system `ssh`; the remote exit code is passed through.
+- `okiro poweroff <name>`: runs `poweroff_cmd` (default `sudo shutdown -h now`) over `ssh -t`, after a confirmation unless `-y`.
+- `okiro browse <name>`: opens the host's `url` (default `http://{host}`).
+- `okiro completions <shell>` for bash, zsh, fish, PowerShell and elvish.
+- Global `--config <PATH>` (overrides `OKIRO_CONFIG`) and `--json` (for `list`, `ping`, `status`).
+- `url` host field; `host` now defaults to `name`.
+- A clear error when the config file is missing.
+- CI: doc build, `cargo deny`, MSRV (1.88) check, and a weekly advisory audit.
+- Releases: cargo-dist GitHub releases (5 targets, shell/PowerShell installers) and a crates.io publish on version tags.
+
+### Changed
+
+- Dependencies updated: thiserror 2, toml 1, dirs 7, socket2 0.6, clap 4.6, webbrowser 1.2.
+- MSRV raised from 1.85 to 1.88.
+- `okiro wake` now prints a confirmation line.
+- Colored marks are only printed when the output is a terminal.
+- `okiro-core` API: command functions take trait-object I/O, `CoreError::Unimplemented` is removed, and `SshTarget` gains `command` and `tty`.
+
+### Removed
+
+- The unused `config`, `parking_lot` and `colorize` dependencies.
+- The placeholder `ssh --apply` flag.
+
 ## [0.2.0] - 2026-10-05
 
 Initial MVP. The architecture is in place so the 0.x → 1.0 work is
@@ -53,5 +84,6 @@ remaining commands are stubs that lock the public API surface.
 Initial skeleton: clap CLI scaffolding, empty `config.rs`,
 `todo!()` arms for wake/ssh/poweroff/list, MIT license, README.
 
+[1.0.0]: https://github.com/eRgo35/okiro/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/eRgo35/okiro/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/eRgo35/okiro/releases/tag/v0.1.0

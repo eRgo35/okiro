@@ -150,12 +150,15 @@ pub enum BrowserError {
 #[derive(Debug, Default)]
 pub struct MockWolSender {
     /// `Some(call)` after the first `send`, `None` initially.
-    pub sent: parking_lot::Mutex<Option<MacAddr>>,
+    pub sent: std::sync::Mutex<Option<MacAddr>>,
 }
 
 impl WolSender for MockWolSender {
     fn send(&self, mac: MacAddr) -> Result<(), WolError> {
-        *self.sent.lock() = Some(mac);
+        *self
+            .sent
+            .lock()
+            .map_err(|_| WolError::Send("mock mutex poisoned".into()))? = Some(mac);
         Ok(())
     }
 }

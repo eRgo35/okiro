@@ -88,7 +88,7 @@ mod tests {
 
     use clap::Parser;
     use okiro_core::io::{MockWolSender, WolSender};
-    use parking_lot::Mutex;
+    use std::sync::Mutex;
 
     use super::*;
 
@@ -100,7 +100,7 @@ mod tests {
 
     impl WolSender for SharedWol {
         fn send(&self, mac: okiro_core::host::MacAddr) -> Result<(), okiro_core::io::WolError> {
-            self.inner.lock().send(mac)
+            self.inner.lock().unwrap().send(mac)
         }
     }
 
@@ -136,7 +136,14 @@ mod tests {
         let cli = cli::Cli::parse_from(["okiro", "wake", "laptop"]);
         run_with(cli, &cfg_path, &wol).expect("wake ok");
 
-        let recorded = wol.inner.lock().sent.lock().expect("wake recorded a MAC");
+        let recorded = wol
+            .inner
+            .lock()
+            .unwrap()
+            .sent
+            .lock()
+            .unwrap()
+            .expect("wake recorded a MAC");
         assert_eq!(recorded.to_string(), "AA:BB:CC:DD:EE:FF");
 
         let _ = std::fs::remove_dir_all(&dir);
@@ -161,7 +168,7 @@ mod tests {
         assert!(err.to_string().contains("no-such-host"));
 
         assert!(
-            wol.inner.lock().sent.lock().is_none(),
+            wol.inner.lock().unwrap().sent.lock().unwrap().is_none(),
             "WOL must not be sent"
         );
         let _ = std::fs::remove_dir_all(&dir);

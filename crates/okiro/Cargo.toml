@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-homepage.workspace = true
 readme.workspace = true
 keywords = ["wake-on-lan", "wol", "cli"]
 categories = ["command-line-utilities", "network-programming"]
@@ -17,10 +16,10 @@ name = "okiro"
 path = "src/main.rs"
 
 [dependencies]
-okiro-core = { path = "../okiro-core" }
+okiro-core = { workspace = true }
 clap = { workspace = true }
+clap_complete = { workspace = true }
 colorize = { workspace = true }
-config = { workspace = true }
-parking_lot = { workspace = true }
+serde_json = { workspace = true }
 socket2 = { workspace = true }
 webbrowser = { workspace = true }

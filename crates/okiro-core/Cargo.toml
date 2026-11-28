@@ -7,7 +7,6 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-homepage.workspace = true
 readme.workspace = true
 keywords = ["wake-on-lan", "wol"]
 categories = ["network-programming"]
@@ -15,7 +14,6 @@ categories = ["network-programming"]
 [dependencies]
 dirs = { workspace = true }
 macaddr = { workspace = true }
-parking_lot = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 toml = { workspace = true }

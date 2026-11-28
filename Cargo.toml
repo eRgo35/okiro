@@ -3,19 +3,18 @@ resolver = "2"
 members = ["crates/okiro-core", "crates/okiro"]
 
 [workspace.package]
-version = "0.2.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
 authors = ["Michał Czyż <mike@c2yz.com>"]
 repository = "https://github.com/eRgo35/okiro"
-readme = "../../README.md"
+readme = "README.md"
 
 [workspace.dependencies]
-okiro-core = { path = "crates/okiro-core", version = "=0.2.0" }
+okiro-core = { path = "crates/okiro-core", version = "=1.0.0" }
 clap = { version = "4.6", features = ["derive"] }
 clap_complete = "4.6"
-colorize = "0.1.0"
 dirs = "7"
 macaddr = "1.0"
 serde = { version = "1", features = ["derive"] }
@@ -24,3 +23,8 @@ socket2 = { version = "0.6", features = ["all"] }
 thiserror = "2"
 toml = "1"
 webbrowser = "1.2"
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

@@ -1,6 +1,6 @@
 [package]
 name = "okiro"
-description = "okiro (起きろ) — small CLI for remote computer wakeup (MVP: only `okiro wake` is implemented)."
+description = "okiro (起きろ) — small CLI to wake, check, reach and power off your machines (Wake-on-LAN, ping, ssh, browse)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,7 +19,6 @@ path = "src/main.rs"
 okiro-core = { workspace = true }
 clap = { workspace = true }
 clap_complete = { workspace = true }
-colorize = { workspace = true }
 serde_json = { workspace = true }
 socket2 = { workspace = true }
 webbrowser = { workspace = true }

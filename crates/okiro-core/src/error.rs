@@ -5,7 +5,7 @@ use std::io;
 use thiserror::Error;
 
 use crate::host::HostError;
-use crate::io::WolError;
+use crate::io::{BrowserError, PingError, SshError, WolError};
 
 /// Errors surfaced by `okiro-core` operations.
 ///
@@ -25,19 +25,37 @@ pub enum CoreError {
     #[error("wake-on-lan error: {0}")]
     Wol(#[from] WolError),
 
+    /// Ping failure other than a timeout.
+    #[error(transparent)]
+    Ping(#[from] PingError),
+
+    /// SSH spawn failure or non-zero exit.
+    #[error(transparent)]
+    Ssh(#[from] SshError),
+
+    /// Browser launch failure.
+    #[error(transparent)]
+    Browser(#[from] BrowserError),
+
     /// Underlying I/O failure (read, write, spawn).
     #[error("io error: {0}")]
     Io(#[from] io::Error),
-
-    /// A command that is not yet implemented (0.x stubs).
-    #[error("not implemented: {0}")]
-    Unimplemented(&'static str),
 }
 
 /// Configuration-loading errors.
 #[derive(Debug, Error)]
 pub enum ConfigError {
-    /// The TOML file is missing or unreadable.
+    /// The config file does not exist.
+    #[error(
+        "no config file at {path}\n  create it there with at least one [[hosts]] entry \
+         (name, mac), or pass --config <PATH> / set OKIRO_CONFIG"
+    )]
+    NotFound {
+        /// Path that was looked up.
+        path: String,
+    },
+
+    /// The TOML file exists but is unreadable.
     #[error("could not read config file at {path}: {source}")]
     Read {
         /// Path that failed.

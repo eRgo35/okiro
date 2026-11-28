@@ -1,6 +1,6 @@
 [package]
 name = "okiro-core"
-description = "Core library for okiro: config parsing, host resolution, and trait-based I/O."
+description = "Core library for okiro: config parsing, host resolution, trait-based I/O and the command implementations."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

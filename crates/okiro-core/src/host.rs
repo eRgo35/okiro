@@ -8,25 +8,33 @@ use macaddr::MacAddr as RawMacAddr;
 
 /// A single host entry from `okiro.toml`.
 ///
-/// Only `name` and `mac` are required. The optional fields are parsed
-/// eagerly so that future 1.0 commands can read them without a
-/// configuration migration, but they are currently consumed only by
-/// `okiro-core::commands::ssh`/`poweroff` (which themselves are
-/// 0.x stubs).
+/// Only `name` and `mac` are required. When `host` is absent, `name`
+/// doubles as the network address (see [`Host::address`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Host {
     /// Stable, user-chosen identifier (`okiro wake <name>`).
     pub name: String,
     /// MAC address used by `okiro wake`.
     pub mac: MacAddr,
-    /// Optional hostname or IP. Used by `ping`, `browse`, `ssh`.
+    /// Optional hostname or IP. Used by `ping`, `status`, `browse`,
+    /// `ssh` and `poweroff`.
     pub host: Option<String>,
+    /// Optional web URL for `browse`. Defaults to `http://{address}`.
+    pub url: Option<String>,
     /// Optional SSH login user.
     pub ssh_user: Option<String>,
     /// Optional SSH port. Defaults to 22.
     pub ssh_port: Option<u16>,
     /// Optional poweroff command; default is `sudo shutdown -h now`.
     pub poweroff_cmd: Option<String>,
+}
+
+impl Host {
+    /// Network address: `host` if set, otherwise `name`.
+    #[must_use]
+    pub fn address(&self) -> &str {
+        self.host.as_deref().unwrap_or(&self.name)
+    }
 }
 
 /// Strongly-typed MAC address backed by the `macaddr` crate.

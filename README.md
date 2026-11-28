@@ -4,44 +4,22 @@ A small command-line tool for remote computer wakeup, management, and shutdown.
 
 起きろ (Japanese for "wake up") provides simple commands to wake machines via Wake-on-LAN, check reachability, open remote web interfaces, SSH into hosts, and perform remote shutdowns — all driven from a small, configurable command-line client.
 
-## Status: Pre-1.0 MVP (0.2.0)
-
-This release is the **architectural MVP**. Only `okiro wake` is fully
-implemented. The remaining commands (`ping`, `browse`, `ssh`,
-`poweroff`, `status`, `list`) are stubs that exist to lock the public
-library API surface (`okiro-core`). They will be filled in during
-the 0.x → 1.0 workstream — see
-`docs/superpowers/specs/2026-10-05-okiro-mvp-plan.md` for the roadmap.
-
-What's intentionally **not** implemented yet:
-
-- `okiro ping <name>`
-- `okiro browse <name>`
-- `okiro ssh <name>`
-- `okiro poweroff <name>`
-- `okiro status`
-- `okiro list`
-- `--config <path>` global flag
-- Shell completions subcommand
-- `--json` output flag
-- System packages (AUR, deb, Homebrew tap)
-- crates.io / GitHub release artifacts
-
-## Features (in 0.2.0)
-
-- Wake machines via Wake-on-LAN (`okiro wake <name>`).
-- Configurable hosts via `okiro.toml` (name + MAC + optional host
-  fields).
-
 ## Installation
 
-Build from source (Rust 1.85+, edition 2024):
+From crates.io:
 
 ```bash
-cargo build --release
+cargo install okiro
 ```
 
-The binary lands at `target/release/okiro`.
+Prebuilt binaries and shell/PowerShell installers are attached to each
+[GitHub release](https://github.com/eRgo35/okiro/releases).
+
+From source (Rust 1.88+):
+
+```bash
+cargo install --path crates/okiro
+```
 
 ## Configuration
 
@@ -53,9 +31,8 @@ Default config path is resolved via the `dirs` crate:
 | macOS    | `~/Library/Application Support/okiro/okiro.toml`                  |
 | Windows  | `%APPDATA%\okiro\okiro.toml`                                      |
 
-Override the location for one invocation by setting the `OKIRO_CONFIG`
-environment variable to an explicit file path. This is the same
-mechanism the test suite uses to point at a tmpdir config.
+Override the location with `--config <PATH>`, or with the `OKIRO_CONFIG`
+environment variable. The flag wins over the variable.
 
 Example `okiro.toml`:
 
@@ -66,36 +43,61 @@ mac  = "aa:bb:cc:dd:ee:ff"
 host = "laptop.example.local"
 ssh_user = "mike"
 ssh_port = 22
+url = "https://laptop.example.local:8080"
 poweroff_cmd = "sudo shutdown -h now"
 ```
 
-Only `name` and `mac` are required. The remaining fields are parsed
-but currently unused by `okiro wake`; they exist so that the future
-1.0 commands can read them without a config migration.
+Only `name` and `mac` are required.
+
+| Field          | Used by                         | Default                    |
+|----------------|---------------------------------|----------------------------|
+| `name`         | everything                      | required                   |
+| `mac`          | `wake`                          | required                   |
+| `host`         | `ping`, `status`, `ssh`, `browse`, `poweroff` | `name`       |
+| `url`          | `browse`                        | `http://{host}`            |
+| `ssh_user`     | `ssh`, `poweroff`               | your ssh default           |
+| `ssh_port`     | `ssh`, `poweroff`               | your ssh default (22)      |
+| `poweroff_cmd` | `poweroff`                      | `sudo shutdown -h now`     |
+
+`wake` broadcasts the magic packet to `255.255.255.255:9`, so the target
+must be on the same LAN segment as the machine running okiro.
 
 ## Commands
 
 ```txt
 $ okiro --help
-okiro (起きろ) — remote computer wakeup / management / shutdown tool
-
-Usage: okiro <COMMAND>
+Usage: okiro [OPTIONS] <COMMAND>
 
 Commands:
-  wake       Send Wake-on-LAN to a configured host (implemented)
-  ping       Ping a host (stub)
-  browse     Open remote web dashboard (stub)
-  ssh        Open an SSH session (stub)
-  poweroff   Request remote shutdown (stub)
-  status     Show host status (stub)
-  list       List configured hosts (stub)
+  wake         Send Wake-on-LAN to a configured host
+  ping         Ping a configured host once (exit code 1 if it is down)
+  status       Ping all configured hosts and show a status table
+  poweroff     Shut a host down over SSH (runs its `poweroff_cmd`)
+  browse       Open a host's web interface in the default browser
+  ssh          Open an SSH session to a host, or run a command on it
+  list         List configured hosts
+  completions  Print a shell completion script to stdout
+
+Options:
+      --config <PATH>  Config file (overrides `OKIRO_CONFIG` and the default location)
+      --json           Print JSON (affects `list`, `ping` and `status`)
 ```
 
-Working example:
+Examples:
 
 ```sh
 okiro wake laptop
+okiro status                  # table of every host, pinged in parallel
+okiro ping laptop --timeout 5
+okiro ssh laptop -- uptime
+okiro poweroff laptop         # asks for confirmation; -y to skip
+okiro --json list
+okiro completions zsh > ~/.zfunc/_okiro
 ```
+
+`ping` and `status` call the system `ping` binary, so no root is needed.
+`ssh` and `poweroff` call the system `ssh` binary, so your
+`~/.ssh/config` and agent apply.
 
 ## Project layout
 
@@ -105,6 +107,18 @@ This is a Cargo workspace:
   trait-based I/O (`WolSender`, `Pinger`, `SshRunner`,
   `BrowserOpener`).
 - `crates/okiro/` — binary: clap CLI, calls into `okiro-core`.
+
+## Releasing
+
+1. Bump `version` (and the `=x.y.z` pin on `okiro-core`) in the root
+   `Cargo.toml`, run `cargo update -w`, and add a CHANGELOG entry.
+2. Tag and push: `git tag v1.2.3 && git push origin v1.2.3`.
+
+The tag triggers `release.yml` (cargo-dist builds the binaries and
+installers into a GitHub release) and `publish-crates.yml` (publishes
+`okiro-core`, then `okiro`, to crates.io using the
+`CARGO_REGISTRY_TOKEN` secret). Tags with a prerelease suffix are not
+published to crates.io.
 
 ## License
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+<title id="title">okiro status</title>
+<desc id="desc">Output of okiro status: laptop at 127.0.0.1 is up with 0.1 ms latency, nas at 192.0.2.10 is down.</desc>
+<rect width="1200" height="300" rx="28" fill="#1C1A3A"/>
+<rect x="1" y="1" width="1198" height="298" rx="28" fill="#100F24" stroke="#4A4580" stroke-width="2"/><text x="56" y="82" font-size="26" font-weight="600" fill="#FFE9D6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve" >$ okiro status</text><text x="56" y="144" font-size="26" font-weight="400" fill="#B9B3D9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve" >NAME    ADDRESS     STATE  LATENCY</text><text x="56" y="190" font-size="26" font-weight="400" fill="#FFE9D6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve" >laptop  127.0.0.1   up     0.1 ms</text><text x="56" y="236" font-size="26" font-weight="400" fill="#FFE9D6" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve" >nas     192.0.2.10  down   -</text>
+</svg>

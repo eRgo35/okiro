@@ -1,8 +1,37 @@
+<p align="center">
+  <img src="docs/images/readme/hero.svg" width="100%" alt="okiro (起きろ): wake, check, reach and shut down your computers from the terminal. The command okiro wake laptop sends a magic packet.">
+</p>
+
+<p align="center">
+  <a href="https://crates.io/crates/okiro"><img src="https://img.shields.io/crates/v/okiro.svg" alt="okiro on crates.io"></a>
+  <a href="https://github.com/eRgo35/okiro/actions/workflows/ci.yml"><img src="https://github.com/eRgo35/okiro/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT-FF8A5B" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#installation"><b>Installation</b></a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/readme/status.svg" width="100%" alt="Output of okiro status: laptop is up with 0.1 ms latency, nas is down">
+</p>
+
+<p align="center"><sub>Output of <code>okiro status</code> with two example hosts.</sub></p>
+
 # okiro (起きろ)
 
 A small command-line tool for remote computer wakeup, management, and shutdown.
 
 起きろ (Japanese for "wake up") provides simple commands to wake machines via Wake-on-LAN, check reachability, open remote web interfaces, SSH into hosts, and perform remote shutdowns — all driven from a small, configurable command-line client.
+
+## How it works
+
+<p align="center">
+  <img src="docs/images/readme/how-it-works.svg" width="100%" alt="okiro reads your computers from okiro.toml. wake sends a magic packet, ping and status use ping, ssh and poweroff use SSH, and browse opens the web interface in your browser.">
+</p>
 
 ## Installation
 
